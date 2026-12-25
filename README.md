@@ -2,6 +2,8 @@
 
 YouTubeの音声・動画をPCに保存し、ネットなしで再生するアプリです。音声と映像は再圧縮せずに保存します。
 
+Androidだけで使う場合は、PCの要らない[Android版](android/README.md)があります。以下はPC版の説明です。
+
 ## 使い方
 
 1. このページの「Code」→「Download ZIP」で入手し、展開する
