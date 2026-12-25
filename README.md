@@ -13,7 +13,20 @@ Macで開けないときは、ターミナルで `sh ` と入力し、`start.com
 
 保存先はホームフォルダの `YT-Offline` です。2回目以降の起動と再生にネットは要りません。
 
-## スマホで聴く
+## ブラウザだけで使う（GitHub Codespaces）
+
+PCに何も入れず、スマホからも使えます。GitHubへのログインが必要です。
+
+1. [Codespacesで開く](https://codespaces.new/aasasosaas-sys/youtube?quickstart=1)を押し、作成または再開する
+2. 準備が終わるとアプリが開きます。開かないときは、下の「ポート」タブで「オフライン再生」の地球のマークを押します
+3. URLを貼って保存し、「端末に保存」で手元の端末に移します。移したファイルはオフラインで聴けます
+
+- YouTubeがGitHubからの接続を拒否し、保存できないことがあります。その場合は上のPC版を使ってください
+- ポートの公開範囲は「Private」のままにしてください。「Public」にすると、URLを知る誰でも操作できます
+- 個人アカウントの無料枠は、2コアの場合で月60時間ほどです（[最新の条件](https://docs.github.com/billing/managing-billing-for-your-products/about-billing-for-github-codespaces)）。使い終わったら [Codespacesの一覧](https://github.com/codespaces)で停止してください
+- 長く使わないCodespaceは、保存したファイルごと自動で削除されます。必要なものは「端末に保存」してください
+
+## スマホで聴く（PCから移す）
 
 1. PCで `start-phone.bat`（Macは `start-phone.command`）を起動する
 2. 表示されたURLを、同じWi-Fiのスマホで開く

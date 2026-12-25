@@ -1,5 +1,6 @@
-import http.client, json, subprocess, sys, tempfile, threading, time, unittest
+import http.client, json, os, subprocess, sys, tempfile, threading, time, unittest
 from pathlib import Path
+from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import app
 import yt_dlp
@@ -111,6 +112,14 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(self.req("POST", "/api/delete", {"key": "x"}, **{"X-App": ""})[0], 403)
         self.assertEqual(self.req("GET", "/media/../app.py")[0], 404)
         self.assertEqual(self.req("POST", "/api/add", [1])[0], 400)
+
+    def test_codespaces(self):
+        host = f"my-space-{self.srv.server_port}.app.github.dev"
+        self.assertEqual(self.req("GET", "/", Host=host)[0], 403)
+        with mock.patch.dict(os.environ, CODESPACE_NAME="my-space"):
+            self.assertEqual(self.req("GET", "/", Host=host)[0], 200)
+            self.assertEqual(self.req("GET", "/", Host="other-1.app.github.dev")[0], 403)
+            self.assertIn("PC版", app.explain("Sign in to confirm you're not a bot"))
 
 
 if __name__ == "__main__":

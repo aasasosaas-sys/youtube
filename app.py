@@ -59,6 +59,13 @@ def parse_url(text):
     raise UserError("YouTubeの動画か再生リストのURLを貼ってください")
 
 
+def codespace_host(port):
+    """GitHub Codespacesで動いているとき、このポートに割り当てられる公開ホスト名。"""
+    name = os.environ.get("CODESPACE_NAME")
+    domain = os.environ.get("GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN", "app.github.dev")
+    return f"{name}-{port}.{domain}".lower() if name else None
+
+
 def find_ffmpeg():
     found = shutil.which("ffmpeg")
     if found:
@@ -76,7 +83,8 @@ def explain(err):
     low = s.lower()
     for keys, msg in (
         (("private video",), "非公開の動画なので保存できません"),
-        (("not a bot",), "YouTubeに一時的に制限されています。時間をおいて試してください"),
+        (("not a bot",), "YouTubeがGitHubからの接続を拒否しました。PC版をお使いください" if codespace_host(0)
+         else "YouTubeに一時的に制限されています。時間をおいて試してください"),
         (("confirm your age", "age-restricted"), "年齢制限のある動画は保存できません"),
         (("members-only", "join this channel"), "メンバー限定の動画は保存できません"),
         (("video unavailable", "not available", "has been removed"), "この動画は公開されていないか、削除されています"),
@@ -299,7 +307,7 @@ class Handler(BaseHTTPRequestHandler):
         """他サイトからの操作と、合言葉を知らない端末からのアクセスを防ぐ。"""
         try:
             host = urlsplit("//" + self.headers.get("Host", "")).hostname or ""
-            if host != "localhost":
+            if host not in ("localhost", codespace_host(self.server.server_port)):
                 ipaddress.ip_address(host)  # 任意のドメイン名でのアクセスは拒否
         except ValueError:
             return False
@@ -418,7 +426,8 @@ def main():
     ap.add_argument("--library", default=str(Path.home() / "YT-Offline"))
     ap.add_argument("--no-browser", action="store_true")
     a = ap.parse_args()
-    url = f"http://127.0.0.1:{a.port}/"
+    cloud = codespace_host(a.port)
+    url = f"https://{cloud}/" if cloud else f"http://127.0.0.1:{a.port}/"
     base = Path(a.library)
     key = None
     if a.lan:
