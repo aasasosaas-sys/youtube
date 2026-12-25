@@ -36,6 +36,9 @@ if first or time.time() - stamp.stat().st_mtime > 7 * 86400:
     elif first:
         sys.exit("初回だけインターネット接続が必要です。")
 
+if "--setup" in sys.argv:
+    sys.exit()
+
 try:
     sys.exit(subprocess.call([str(py), str(root / "app.py"), *sys.argv[1:]]))
 except KeyboardInterrupt:

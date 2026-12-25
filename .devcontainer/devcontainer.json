@@ -1,0 +1,10 @@
+{
+  "name": "オフライン再生",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "forwardPorts": [8765],
+  "portsAttributes": {
+    "8765": { "label": "オフライン再生", "onAutoForward": "openBrowser" }
+  },
+  "postCreateCommand": "python3 start.py --setup",
+  "postAttachCommand": "python3 start.py --no-browser"
+}
