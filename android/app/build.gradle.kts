@@ -42,6 +42,7 @@ android {
         useLegacyPackaging = true
         keepDebugSymbols += "**/*.so"
     }
+    packaging.dex.useLegacyPackaging = true // APKを小さくする
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
