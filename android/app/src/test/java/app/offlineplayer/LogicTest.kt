@@ -40,6 +40,15 @@ class LogicTest {
         assertTrue(Library(base).items.value.isEmpty())
     }
 
+    @Test fun exportNames() {
+        assertEquals("【試験】会場_筆記音_ _b_.mp4", exportName("【試験】会場/筆記音? <b>", "mp4"))
+        assertEquals("video.m4a", exportName(" .. ", "m4a"))
+        assertEquals("video.m4a", exportName("", "m4a"))
+        val long = exportName("あ😀".repeat(200), "mp4")
+        assertTrue(long.toByteArray().size <= 204)
+        assertFalse(long.contains("\uFFFD") || long.contains("?"))
+    }
+
     @Test fun messages() {
         assertTrue(explain("ERROR: Sign in to confirm you’re not a bot").contains("制限"))
         assertEquals("[x] odd", explain("WARNING: a\nERROR: [x] odd"))

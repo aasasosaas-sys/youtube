@@ -23,7 +23,7 @@ data class Job(
 )
 
 /** 保存待ちの列。実際の処理はDownloadServiceのスレッドが[runAll]で行う。 */
-class Downloads(private val context: Context, private val library: Library) {
+class Downloads(private val context: Context, private val library: Library, private val exporter: Exporter) {
     private val state = MutableStateFlow<List<Job>>(emptyList())
     val jobs: StateFlow<List<Job>> = state
     private val prefs = context.getSharedPreferences("downloads", Context.MODE_PRIVATE)
@@ -157,6 +157,10 @@ class Downloads(private val context: Context, private val library: Library) {
         val thumb = files.firstOrNull { it.extension in setOf("jpg", "webp", "png") }
         val media = files.firstOrNull { it.extension in setOf("m4a", "mp4", "mkv", "webm", "opus", "mp3") }
             ?: throw UserError("配信中の動画は、終了してから保存してください")
-        library.add(id, job.kind, info ?: JSONObject(infoFile.readText()), media, thumb)
+        val item = library.add(id, job.kind, info ?: JSONObject(infoFile.readText()), media, thumb)
+        if (exporter.auto.value) {
+            change(job.key) { it.copy(status = if (job.kind == Kind.VIDEO) "ギャラリーに保存中" else "「ダウンロード」に保存中", progress = null) }
+            exporter.run(item)
+        }
     }
 }

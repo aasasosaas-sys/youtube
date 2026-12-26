@@ -12,6 +12,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -28,6 +29,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -78,6 +80,8 @@ private fun rememberPlaying(player: Player?): Playing {
 fun MainScreen(app: App, player: Player?, shared: String?, onSharedDone: () -> Unit) {
     val items by app.library.items.collectAsState()
     val jobs by app.downloads.jobs.collectAsState()
+    val exporting by app.exporter.busy.collectAsState()
+    val auto by app.exporter.auto.collectAsState()
     val now = rememberPlaying(player)
     val current = items.firstOrNull { it.key == now.key }
     var full by rememberSaveable { mutableStateOf(false) }
@@ -121,6 +125,11 @@ fun MainScreen(app: App, player: Player?, shared: String?, onSharedDone: () -> U
                         Spacer(Modifier.weight(1f))
                         Button({ submit() }, enabled = url.isNotBlank()) { Text("保存") }
                     }
+                    Row(Modifier.fillMaxWidth().toggleable(auto, role = Role.Switch, onValueChange = app.exporter::setAuto),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Text("ギャラリーにも保存（音声は「ダウンロード」へ）", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        Switch(auto, null)
+                    }
                     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
             }
@@ -129,7 +138,7 @@ fun MainScreen(app: App, player: Player?, shared: String?, onSharedDone: () -> U
                 OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
                     label = { Text("保存済みを検索") })
             }
-            items(shown, key = { it.key }) { ItemRow(app.library, it, it.key == now.key, { play(it) }) { deleting = it } }
+            items(shown, key = { it.key }) { ItemRow(app.library, it, it.key == now.key, it.key in exporting, { play(it) }, { app.exporter.start(it) }) { deleting = it } }
             if (shown.isEmpty()) item(key = "empty") {
                 Text(if (items.isEmpty()) "まだ何も保存されていません。\nURLを貼るか、YouTubeの「共有」からこのアプリを選んでください。"
                     else "見つかりません", Modifier.padding(vertical = 24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -181,23 +190,27 @@ private fun JobRow(job: Job, downloads: Downloads) {
 }
 
 @Composable
-private fun ItemRow(library: Library, item: Item, on: Boolean, play: () -> Unit, delete: () -> Unit) {
-    Row(
+private fun ItemRow(library: Library, item: Item, on: Boolean, exporting: Boolean, play: () -> Unit, export: () -> Unit, delete: () -> Unit) {
+    Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
             .background(if (on) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
-            .clickable(onClickLabel = "再生", onClick = play).padding(4.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .clickable(onClickLabel = "再生", onClick = play).padding(start = 4.dp, top = 4.dp, end = 4.dp),
     ) {
-        Thumb(library.thumb(item), Modifier.size(96.dp, 54.dp))
-        Column(Modifier.weight(1f)) {
-            Text(item.title, maxLines = 2, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold,
-                style = MaterialTheme.typography.bodyMedium)
-            Text(listOf(if (item.kind == Kind.AUDIO) "音声" else "動画", formatTime(item.durationSec * 1000),
-                "%.1fMB".format(item.size / 1048576f), item.channel).filter { it.isNotEmpty() }.joinToString(" ・ "),
-                maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Thumb(library.thumb(item), Modifier.size(96.dp, 54.dp))
+            Column(Modifier.weight(1f)) {
+                Text(item.title, maxLines = 2, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.bodyMedium)
+                Text(listOf(if (item.kind == Kind.AUDIO) "音声" else "動画", formatTime(item.durationSec * 1000),
+                    "%.1fMB".format(item.size / 1048576f), item.channel).filter { it.isNotEmpty() }.joinToString(" ・ "),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
-        TextButton(delete) { Text("削除") }
+        Row(Modifier.align(Alignment.End)) {
+            TextButton(export, enabled = !exporting) { Text(if (exporting) "保存中…" else if (item.kind == Kind.VIDEO) "ギャラリーに保存" else "ファイルとして保存") }
+            TextButton(delete) { Text("削除") }
+        }
     }
 }
 

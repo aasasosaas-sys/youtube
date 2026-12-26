@@ -29,7 +29,7 @@ class Library(private val base: File) {
 
     /** 取得し終えたファイルを移して登録する。 */
     @Synchronized
-    fun add(id: String, kind: Kind, info: JSONObject, media: File, thumb: File?) {
+    fun add(id: String, kind: Kind, info: JSONObject, media: File, thumb: File?): Item {
         val key = keyOf(kind, id)
         fun move(from: File, name: String): String {
             val to = File(base, "media/$name")
@@ -46,6 +46,7 @@ class Library(private val base: File) {
             move(media, "$key.${media.extension}"), thumb?.let { move(it, "$key.thumb") },
         )
         save(listOf(item) + state.value.filter { it.key != key })
+        return item
     }
 
     @Synchronized

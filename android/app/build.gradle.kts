@@ -11,10 +11,10 @@ android {
     compileSdk = 36
     defaultConfig {
         applicationId = "app.offlineplayer"
-        minSdk = 26
+        minSdk = 29
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
     // 署名の鍵はリポジトリに入れない。signing/ がなければ、その環境のデバッグ用の鍵を使う
     val signing = rootProject.file("signing/signing.properties")
