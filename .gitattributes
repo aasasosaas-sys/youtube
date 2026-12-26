@@ -1,2 +1,4 @@
 *.bat -text
 *.command text eol=lf
+*.jar binary
+gradlew text eol=lf
